@@ -1,6 +1,8 @@
 from PyQt6.QtWidgets import QMainWindow, QPushButton, QVBoxLayout, QLabel, QWidget, QLineEdit, QDateEdit
 from PyQt6.QtCore import QSize, QDate
+import webbrowser
 from flight import Flight
+from event import CalendarEvent
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -33,4 +35,6 @@ class MainWindow(QMainWindow):
         flight_number = self.flight_number_input.text().strip()
         date = self.date_input.date().toString('yyyy-MM-dd')
         flight = Flight(flight_number=flight_number, date=date)
-        print(flight.departure_airport_iata)
+        event = CalendarEvent()
+        link = event.flight_to_event(flight)
+        webbrowser.open(link)
