@@ -12,6 +12,3 @@ class MainWindow(QMainWindow):
         button.setFixedSize(QSize(300, 30))
         button.clicked.connect(self.create_link)
         self.setCentralWidget(button)
-
-    def create_link(self):
-        print('link:')
