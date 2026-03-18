@@ -39,13 +39,13 @@ class Flight():
         departure_airport = departure.get("airport") or {}
         self.departure_airport_iata = departure_airport.get("iata")
         self.departure_airport_name = departure_airport.get("name")
-        self.departure_time_utc = (departure.get("scheduledTime") or {}).get("utc")
+        self.departure_time_utc = (departure.get("scheduledTime") or arrival.get("predictedTime")).get("utc")
 
         arrival = data[0].get("arrival") or {}
         arrival_airport = arrival.get("airport") or {}
         self.arrival_airport_iata = arrival_airport.get("iata")
         self.arrival_airport_name = arrival_airport.get("name")
-        self.arrival_time_utc = (arrival.get("scheduledTime") or {}).get("utc")
+        self.arrival_time_utc = (arrival.get("scheduledTime") or arrival.get("predictedTime")).get("utc")
 
         self.airline_name = (data[0].get("airline") or {}).get("name")
         self.aircraft_model = (data[0].get("aircraft") or {}).get("model")
