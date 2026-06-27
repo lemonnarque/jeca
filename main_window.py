@@ -1,25 +1,33 @@
 from PyQt6.QtWidgets import QMainWindow, QPushButton, QVBoxLayout, QLabel, QWidget, QLineEdit, QDateEdit
-from PyQt6.QtCore import QSize, QDate
+from PyQt6.QtCore import QSize, QDate, Qt
 import webbrowser
 from pathlib import Path
 
 from flight import Flight
 from event import GoogleCalendarEvent, IcsCalendarEvent
+from settings_window import SettingsWindow
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.w = None
 
         self.setWindowTitle("Jeca")
 
         central_widget = QWidget()
         layout = QVBoxLayout()
-        layout.addWidget(QLabel("Flight number"))
+
+        settings_button = QPushButton('⚙')
+        settings_button.setFixedSize(QSize(30,30))
+        settings_button.clicked.connect(self.show_settings_window)
+        layout.addWidget(settings_button)
+
+        layout.addWidget(QLabel("**Flight number:**", textFormat=Qt.TextFormat.MarkdownText))
 
         self.flight_number_input = QLineEdit()
         layout.addWidget(self.flight_number_input)
 
-        layout.addWidget(QLabel("Date"))
+        layout.addWidget(QLabel("**Date:**", textFormat=Qt.TextFormat.MarkdownText))
 
         self.date_input = QDateEdit()
         self.date_input.setDate(QDate.currentDate())
@@ -37,6 +45,11 @@ class MainWindow(QMainWindow):
 
         central_widget.setLayout(layout)
         self.setCentralWidget(central_widget)
+
+    def show_settings_window(self):
+        if self.w is None:
+            self.w = SettingsWindow()
+        self.w.show()
 
     def _build_flight(self):
         flight_number = self.flight_number_input.text().strip()
