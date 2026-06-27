@@ -1,8 +1,10 @@
 from PyQt6.QtWidgets import QMainWindow, QPushButton, QVBoxLayout, QLabel, QWidget, QLineEdit, QDateEdit
 from PyQt6.QtCore import QSize, QDate
 import webbrowser
+from pathlib import Path
+
 from flight import Flight
-from event import CalendarEvent
+from event import GoogleCalendarEvent, IcsCalendarEvent
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -23,18 +25,37 @@ class MainWindow(QMainWindow):
         self.date_input.setDate(QDate.currentDate())
         layout.addWidget(self.date_input)
 
-        button = QPushButton("Create Google Calendar Link")
-        button.setFixedSize(QSize(300, 30))
-        button.clicked.connect(self.create_flight)
-        layout.addWidget(button)
+        google_button = QPushButton("Create Google Calendar Link")
+        google_button.setFixedSize(QSize(300, 30))
+        google_button.clicked.connect(self.create_google_calendar_link)
+        layout.addWidget(google_button)
+
+        ics_button = QPushButton("Create .ics File")
+        ics_button.setFixedSize(QSize(300, 30))
+        ics_button.clicked.connect(self.create_ics_file)
+        layout.addWidget(ics_button)
 
         central_widget.setLayout(layout)
         self.setCentralWidget(central_widget)
 
-    def create_flight(self):
+    def _build_flight(self):
         flight_number = self.flight_number_input.text().strip()
         date = self.date_input.date().toString('yyyy-MM-dd')
-        flight = Flight(flight_number=flight_number, date=date)
-        event = CalendarEvent()
-        link = event.flight_to_event(flight)
-        webbrowser.open(link)
+        return Flight(flight_number=flight_number, date=date)
+
+    def _open_output(self, output: str | Path):
+        if isinstance(output, Path):
+            webbrowser.open(output.resolve().as_uri())
+            return
+
+        webbrowser.open(output)
+
+    def create_google_calendar_link(self):
+        flight = self._build_flight()
+        output = GoogleCalendarEvent().flight_to_event(flight)
+        self._open_output(output)
+
+    def create_ics_file(self):
+        flight = self._build_flight()
+        output = IcsCalendarEvent().flight_to_event(flight)
+        self._open_output(output)
