@@ -1,10 +1,20 @@
-from PyQt6.QtWidgets import QMainWindow, QPushButton, QVBoxLayout, QLabel, QWidget, QLineEdit, QDateEdit
+from PyQt6.QtWidgets import (
+    QMainWindow,
+    QDateEdit,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 from PyQt6.QtCore import QSize, QDate, Qt
 import webbrowser
 from pathlib import Path
+import requests
 
 from flight import Flight
-from event import GoogleCalendarEvent, IcsCalendarEvent
+from event import CalendarEvent, GoogleCalendarEvent, IcsCalendarEvent
 from settings_window import SettingsWindow
 
 class MainWindow(QMainWindow):
@@ -63,12 +73,16 @@ class MainWindow(QMainWindow):
 
         webbrowser.open(output)
 
+    def _create_calendar_output(self, calendar_event: CalendarEvent):
+        try:
+            flight = self._build_flight()
+            output = calendar_event.flight_to_event(flight)
+            self._open_output(output)
+        except (requests.RequestException, OSError, ValueError) as error:
+            QMessageBox.critical(self, "Unable to create calendar event", str(error))
+
     def create_google_calendar_link(self):
-        flight = self._build_flight()
-        output = GoogleCalendarEvent().flight_to_event(flight)
-        self._open_output(output)
+        self._create_calendar_output(GoogleCalendarEvent())
 
     def create_ics_file(self):
-        flight = self._build_flight()
-        output = IcsCalendarEvent().flight_to_event(flight)
-        self._open_output(output)
+        self._create_calendar_output(IcsCalendarEvent())
