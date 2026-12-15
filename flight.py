@@ -31,7 +31,14 @@ class Flight():
         }
         response = requests.get(url, headers=headers, timeout=20)
         response.raise_for_status()
-        data = response.json()
+        try:
+            data = response.json()
+        except requests.exceptions.JSONDecodeError as error:
+            raise ValueError(
+                "The flight service returned an unreadable response. "
+                "Check your API key and try again."
+            ) from error
+
         if not data:
             raise ValueError("No flight found for that number/date.")
 
@@ -39,7 +46,9 @@ class Flight():
         departure_airport = departure.get("airport") or {}
         self.departure_airport_iata = departure_airport.get("iata")
         self.departure_airport_name = departure_airport.get("name")
-        self.departure_time_utc = (departure.get("scheduledTime") or arrival.get("predictedTime")).get("utc")
+        self.departure_time_utc = (
+            departure.get("scheduledTime") or departure.get("predictedTime") or {}
+        ).get("utc")
 
         arrival = data[0].get("arrival") or {}
         arrival_airport = arrival.get("airport") or {}
